@@ -1,34 +1,8 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
-}
+/* Component-level styles for ArchtiX */
+.App { min-height: 100vh; background: var(--bone); }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
-}
+/* Scene fade layers */
+.scene-layer { position: absolute; inset: 0; transition: opacity 800ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
-}
-
-.App-link {
-    color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
+/* Divider dot */
+.dot { width: 4px; height: 4px; border-radius: 999px; background: currentColor; display: inline-block; vertical-align: middle; }
