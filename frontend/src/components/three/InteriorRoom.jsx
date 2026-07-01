@@ -4,36 +4,33 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 
 const HOTSPOTS = [
-  {
-    id: "sofa",
-    position: [-0.35, -0.15, 0.6],
-    label: "01",
-    title: "Modular Sofa",
-    material: "Bouclé, Alabaster",
-    note: "Custom low-profile seating in hand-tufted wool bouclé, oak frame.",
-  },
-  {
-    id: "lamp",
-    position: [0.9, 0.4, 0.4],
-    label: "02",
-    title: "Floor Lamp",
-    material: "Brushed Brass · Linen",
-    note: "Diffused 2700K uplight — anchors the reading corner.",
-  },
-  {
-    id: "art",
-    position: [-0.6, 0.6, -1.25],
-    label: "03",
-    title: "Wall Study",
-    material: "Framed Gesso on Linen",
-    note: "Commissioned monochrome study, 900×1200mm, unglazed.",
-  },
+  { id: "sofa", position: [-0.35, -0.15, 0.6], label: "01", title: "Modular Sofa",
+    material: "Bouclé, Alabaster", note: "Custom low-profile seating in hand-tufted wool bouclé, oak frame." },
+  { id: "lamp", position: [0.9, 0.4, 0.4], label: "02", title: "Floor Lamp",
+    material: "Brushed Brass · Linen", note: "Diffused 2700K uplight — anchors the reading corner." },
+  { id: "art", position: [-0.6, 0.6, -1.25], label: "03", title: "Wall Study",
+    material: "Framed Gesso on Linen", note: "Commissioned monochrome study, 900×1200mm, unglazed." },
 ];
+
+// Palette
+const M = {
+  floor:   { color: "#8A6A44", roughness: 0.7, metalness: 0.05 }, // warm teak floor
+  wallBg:  { color: "#E8E1D3", roughness: 1.0 },                   // warm plaster
+  wallSd:  { color: "#B8AE9C", roughness: 1.0 },                   // limewash side wall
+  sofa:    { color: "#C8BEA9", roughness: 1.0 },                   // bouclé cream
+  cushion: { color: "#8F856F", roughness: 1.0 },                   // olive
+  table:   { color: "#1A1917", roughness: 0.5, metalness: 0.1 },   // black stone
+  brass:   { color: "#B08C4B", roughness: 0.28, metalness: 0.85 },
+  shade:   { color: "#F5EFDF", roughness: 0.9 },
+  art:     { color: "#0E0E0D", roughness: 0.9 },                    // dark artwork
+  rug:     { color: "#4A3E2E", roughness: 1.0 },                   // dark rug for contrast
+};
 
 export default function InteriorRoom({ progressRef }) {
   const groupRef = useRef();
   const [activeId, setActiveId] = useState(null);
   const [visible, setVisible] = useState(false);
+  const bulbRef = useRef();
 
   useFrame(() => {
     if (!groupRef.current) return;
@@ -52,53 +49,95 @@ export default function InteriorRoom({ progressRef }) {
 
   return (
     <group ref={groupRef} position={[0, -1.8, 0]}>
+      {/* Floor (warm wood) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.7, 0]} receiveShadow>
         <planeGeometry args={[5, 4]} />
-        <meshStandardMaterial color="#E7E4DE" roughness={0.95} metalness={0} />
+        <meshStandardMaterial {...M.floor} />
       </mesh>
+      {/* Back wall */}
       <mesh position={[0, 0.4, -1.4]} receiveShadow>
         <planeGeometry args={[5, 2.6]} />
-        <meshStandardMaterial color="#F0EDE7" roughness={1} metalness={0} />
+        <meshStandardMaterial {...M.wallBg} />
       </mesh>
+      {/* Side wall */}
       <mesh rotation={[0, Math.PI / 2, 0]} position={[-2.0, 0.4, 0]} receiveShadow>
         <planeGeometry args={[3, 2.6]} />
-        <meshStandardMaterial color="#EAE6DF" roughness={1} metalness={0} />
+        <meshStandardMaterial {...M.wallSd} />
       </mesh>
+      {/* Sofa */}
       <group position={[-0.4, -0.35, 0.6]}>
         <mesh castShadow receiveShadow>
           <boxGeometry args={[1.6, 0.35, 0.7]} />
-          <meshStandardMaterial color="#DDD6C8" roughness={1} metalness={0} />
+          <meshStandardMaterial {...M.sofa} />
         </mesh>
-        <mesh position={[-0.5, 0.22, -0.15]} castShadow>
-          <boxGeometry args={[0.55, 0.18, 0.4]} />
-          <meshStandardMaterial color="#CFC7B7" roughness={1} metalness={0} />
+        <mesh position={[0, 0.3, -0.25]} castShadow>
+          <boxGeometry args={[1.6, 0.5, 0.22]} />
+          <meshStandardMaterial {...M.sofa} />
         </mesh>
-        <mesh position={[0.2, 0.22, -0.15]} castShadow>
-          <boxGeometry args={[0.55, 0.18, 0.4]} />
-          <meshStandardMaterial color="#CFC7B7" roughness={1} metalness={0} />
+        <mesh position={[-0.5, 0.24, -0.05]} castShadow>
+          <boxGeometry args={[0.55, 0.22, 0.4]} />
+          <meshStandardMaterial {...M.cushion} />
+        </mesh>
+        <mesh position={[0.2, 0.24, -0.05]} castShadow>
+          <boxGeometry args={[0.55, 0.22, 0.4]} />
+          <meshStandardMaterial {...M.cushion} />
         </mesh>
       </group>
+      {/* Coffee table */}
       <mesh position={[-0.4, -0.5, 1.1]} castShadow>
         <boxGeometry args={[0.9, 0.06, 0.5]} />
-        <meshStandardMaterial color="#2A2A28" roughness={0.6} metalness={0.1} />
+        <meshStandardMaterial {...M.table} />
       </mesh>
+      {/* Table legs */}
+      <mesh position={[-0.75, -0.6, 1.0]}>
+        <boxGeometry args={[0.03, 0.14, 0.03]} />
+        <meshStandardMaterial {...M.brass} />
+      </mesh>
+      <mesh position={[-0.05, -0.6, 1.0]}>
+        <boxGeometry args={[0.03, 0.14, 0.03]} />
+        <meshStandardMaterial {...M.brass} />
+      </mesh>
+      {/* Vase on table */}
+      <mesh position={[-0.5, -0.4, 1.1]} castShadow>
+        <cylinderGeometry args={[0.06, 0.09, 0.18, 16]} />
+        <meshStandardMaterial color="#D6C9AE" roughness={0.6} metalness={0.1} />
+      </mesh>
+
+      {/* Floor lamp */}
       <group position={[0.9, -0.35, 0.4]}>
         <mesh castShadow>
-          <cylinderGeometry args={[0.02, 0.02, 1.4, 16]} />
-          <meshStandardMaterial color="#B08C4B" roughness={0.4} metalness={0.7} />
+          <cylinderGeometry args={[0.04, 0.06, 0.04, 16]} />
+          <meshStandardMaterial {...M.brass} />
         </mesh>
         <mesh position={[0, 0.7, 0]} castShadow>
-          <coneGeometry args={[0.18, 0.22, 24]} />
-          <meshStandardMaterial color="#F4EFE4" roughness={0.9} metalness={0} />
+          <cylinderGeometry args={[0.02, 0.02, 1.4, 16]} />
+          <meshStandardMaterial {...M.brass} />
         </mesh>
+        <mesh position={[0, 1.5, 0]} castShadow>
+          <coneGeometry args={[0.22, 0.28, 24]} />
+          <meshStandardMaterial {...M.shade} />
+        </mesh>
+        {/* Bulb glow */}
+        <mesh ref={bulbRef} position={[0, 1.42, 0]}>
+          <sphereGeometry args={[0.06, 16, 16]} />
+          <meshStandardMaterial color="#FFCC7A" emissive="#FFCC7A" emissiveIntensity={3.5} />
+        </mesh>
+        <pointLight position={[0, 1.4, 0]} intensity={2.2} distance={2.5} decay={2} color="#FFB769" />
       </group>
+
+      {/* Wall art */}
       <mesh position={[-0.6, 0.55, -1.36]}>
         <planeGeometry args={[0.9, 1.2]} />
-        <meshStandardMaterial color="#111111" roughness={0.9} />
+        <meshStandardMaterial {...M.art} />
       </mesh>
+      <mesh position={[-0.6, 0.55, -1.35]}>
+        <planeGeometry args={[0.94, 1.24]} />
+        <meshStandardMaterial color="#3A3733" roughness={0.6} />
+      </mesh>
+      {/* Rug */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.2, -0.69, 0.9]} receiveShadow>
         <planeGeometry args={[2.4, 1.6]} />
-        <meshStandardMaterial color="#D4CFC3" roughness={1} />
+        <meshStandardMaterial {...M.rug} />
       </mesh>
 
       {visible && HOTSPOTS.map((h) => (
@@ -107,10 +146,7 @@ export default function InteriorRoom({ progressRef }) {
             <button
               className="hotspot-btn"
               data-testid={`hotspot-${h.id}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveId(activeId === h.id ? null : h.id);
-              }}
+              onClick={(e) => { e.stopPropagation(); setActiveId(activeId === h.id ? null : h.id); }}
               aria-label={h.title}
             >
               {activeId === h.id ? "×" : "+"}

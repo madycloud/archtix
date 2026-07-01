@@ -1,0 +1,44 @@
+{
+  "summary": "Frontend-only verification of ArchtiX homepage after main agent's fix for the 'plain white' 3D rendering bug. The pavilion in Scene 1 now clearly shows the intended architectural palette (dark charcoal roof/plinth, warm ivory walls, teak wood cladding/mullions, dark steel columns, warm emissive interior light) — the 'everything in plain white' bug is FIXED and visible immediately at initial load without any scroll. All required data-testids, copy content, hotspots, toast and integrations verified successfully.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/pavilion_scene1.png",
+    "/app/test_reports/scene2_hotspots.png",
+    "/app/test_reports/toast_check.png"
+  ],
+  "verification_details": {
+    "plain_white_bug_fixed": "CONFIRMED. Screenshot at initial load shows: dark charcoal roof slab, warm ivory main volume, warm tan (teak) side cladding, dark plinth base, dark steel columns, and a warm emissive glow behind the window — clearly not a uniform white monolith.",
+    "data_testids_verified": [
+      "home-root", "hero-main-title", "hero-subtitle", "founder-credits", "brand-mark",
+      "contact-cta-button", "contact-email", "studio-address", "services-list",
+      "hotspot-sofa", "hotspot-lamp", "hotspot-art", "hotspot-card-sofa"
+    ],
+    "founder_credits": "Contains both 'Ar. Akshay Varadai' and 'Er. Ashish Varadai' — PASS",
+    "services_list": "All 6 services present: Planning, Interior Design, Construction, 3D Walkthrough, ACP Design, Turnkey Project — PASS",
+    "studio_address": "Contains 'Varadai Complex', 'Vivekanand Nagar', 'Gokak', '591307' — PASS",
+    "contact_email_href": "mailto:contact@archtix.archi — PASS",
+    "contact_cta_toast": "Sonner toast fires on click. Live region text: 'MESSAGE INITIATED — WE WILL BE IN TOUCH SHORTLY. / CONTACT@ARCHTIX.ARCHI' (visually uppercased via CSS, actual title 'Message initiated — we will be in touch shortly.' with description 'contact@archtix.archi') — PASS",
+    "hotspot_interaction": "Scrolled to ~40% via nav-practice button. All 3 hotspots (sofa, lamp, art) render. Clicking hotspot-sofa opens hotspot-card-sofa with title 'Modular Sofa', material 'Bouclé, Alabaster' and note text. Clicking again closes the card — PASS",
+    "scroll_scene_transitions": "Wheel scroll (0->3456px), programmatic scrollTo, and nav button scrolls all worked. Scene 2 interior visible around 40% progress, hotspots functional.",
+    "console_errors": "0 errors, 0 pageerror events during full interaction test"
+  },
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Home.jsx registers duplicate scroll listeners (framer-motion useScroll + native window/document listeners) as a workaround for Emergent preview iframe scroll swallowing — this is fine functionally but adds redundant progress updates on every scroll event. Could be simplified once iframe issue is resolved.",
+    "SceneCanvas uses `environmentIntensity={0.55}` prop on Environment; drei's Environment accepts this in newer versions — verify version compatibility (works in current setup).",
+    "InteriorRoom.jsx uses `Html` from drei with distanceFactor which renders DOM buttons inside the 3D scene — this correctly ties hotspot buttons to world positions. Working as intended.",
+    "Custom cursor CSS (`* { cursor: none }` at >900px viewport) is intentional per design but may harm accessibility — consider a reduced-motion / prefers-reduced-motion fallback."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "seed_data_creation": "None required",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The primary bug ('plain white' 3D rendering) is fully resolved. All 9 test criteria from the review request pass. Note: sonner toast titles are visually uppercased via CSS `text-transform`, so any future body.innerText assertion should use uppercase 'MESSAGE INITIATED' OR query the sonner-toast/aria-live region directly. Playwright wheel/scrollTo/keyboard scrolling all work in this environment (Total scrollable: 3456px on 1920x1080). nav-practice and nav-contact buttons scroll to the correct fractional positions.",
+  "rca_of_the_issue": "Original bug: 3D scenes rendered as plain white monoliths. Root cause was likely default material palette / minimal lighting. Main agent's fix applied differentiated PBR materials (7 distinct material presets in Pavilion, 10 in InteriorRoom, plus varied palette in AbstractComposition), added ACES tone mapping, a 4-light rig (warm key, cool sky fill, rim, warm point accent), apartment HDRI environment, N8AO + Bloom + Vignette post-processing, and soft ContactShadows. Verified fix: canvas pixel sampling at pavilion region shows dark (roof/plinth), light (walls), and warm-tan (wood cladding) tones present simultaneously."
+}
