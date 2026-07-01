@@ -1,0 +1,131 @@
+{
+  "theme_and_archetype": {
+    "theme": "light",
+    "archetype": "4 & 5 Hybrid (Light Editorial + Monochrome Brutalist)",
+    "description": "A high-end boutique architecture studio look. Merges raw, structural honesty (Brutalism) with elegant, spaced-out typography (Editorial). Chalky clay-render aesthetic for 3D."
+  },
+  "colors": {
+    "background": "#F7F7F5",
+    "foreground": "#111111",
+    "muted": "#A3A3A0",
+    "border": "#D2D2CF",
+    "accent": "#111111",
+    "accent_foreground": "#F7F7F5",
+    "surface": "#FFFFFF",
+    "3d_material_base": "#EFEFEA"
+  },
+  "typography": {
+    "fonts": {
+      "heading": {
+        "family": "Bodoni Moda",
+        "google_font_url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&display=swap"
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "google_font_url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+      }
+    },
+    "scales": {
+      "h1_massive": "text-5xl sm:text-6xl lg:text-[7vw] leading-[0.95] tracking-tighter font-heading font-normal",
+      "h2_section": "text-3xl sm:text-4xl font-heading font-normal",
+      "body_editorial": "text-sm sm:text-base font-body text-muted leading-relaxed",
+      "marginalia": "text-[10px] sm:text-xs uppercase tracking-[0.2em] font-body text-foreground"
+    }
+  },
+  "layout_and_spacing": {
+    "scale": "Generous. Use p-8 to p-12 minimum for containers. Use gap-12 to gap-24 for grid items.",
+    "alignment": "Strict asymmetrical left-alignment. Heavy use of marginalia (side notes) placed in narrow columns.",
+    "structure": "300vh scrollable container. Fixed 3D canvas behind DOM elements."
+  },
+  "blueprint": {
+    "wrapper": {
+      "technical": "h-[300vh] relative w-full overflow-hidden bg-[#F7F7F5]",
+      "canvas": "absolute inset-0 z-0 pointer-events-auto",
+      "dom_overlay": "absolute inset-0 z-10 pointer-events-none"
+    },
+    "dom_sections": [
+      {
+        "vh_range": "0-100vh",
+        "name": "Scene 1: Introduction",
+        "elements": [
+          {
+            "type": "Header",
+            "classes": "fixed top-0 w-full flex justify-between p-8 pointer-events-auto mix-blend-difference text-white z-50 font-body uppercase tracking-[0.2em] text-xs",
+            "content": "Left: ArchtiX Logo. Right: Contact trigger."
+          },
+          {
+            "type": "Hero Title",
+            "classes": "absolute top-1/3 left-8 lg:left-24 max-w-4xl mix-blend-difference text-white",
+            "content": "Architect & Interior Designers. We help you achieve your dream house.",
+            "data_testid": "hero-main-title"
+          },
+          {
+            "type": "Founder Credits",
+            "classes": "absolute bottom-12 left-8 lg:left-24 marginalia mix-blend-difference text-white",
+            "content": "Ar. Akshay Varadai · Er. Ashish Varadai",
+            "data_testid": "founder-credits"
+          }
+        ]
+      },
+      {
+        "vh_range": "100-200vh",
+        "name": "Scene 2: Services",
+        "elements": [
+          {
+            "type": "Marginalia List",
+            "classes": "absolute top-[120vh] right-8 lg:right-24 flex flex-col gap-6 text-right mix-blend-difference text-white",
+            "content": "01 Planning / 02 Interior Design / 03 Construction / 04 3D Walkthrough / 05 ACP design / 06 Turnkey Project",
+            "animation": "Staggered fade in on scroll, use Framer Motion",
+            "data_testid": "services-list"
+          }
+        ]
+      },
+      {
+        "vh_range": "200-300vh",
+        "name": "Scene 3: Contact & Closure",
+        "elements": [
+          {
+            "type": "Contact Block",
+            "classes": "absolute top-[240vh] left-8 lg:left-24 flex flex-col gap-6 pointer-events-auto mix-blend-difference text-white max-w-md",
+            "content": "Address: Varadai Complex, Vivekanand Nagar A1 Cross, Gokak - 591307. Email: contact@archtix.archi"
+          },
+          {
+            "type": "CTA Button",
+            "classes": "border border-white px-8 py-4 uppercase tracking-widest text-xs hover:bg-white hover:text-black transition-colors self-start mt-4 pointer-events-auto",
+            "action": "Trigger toast: 'Contact request initiated'",
+            "data_testid": "contact-cta-button"
+          }
+        ]
+      }
+    ]
+  },
+  "three_js_guidelines": {
+    "engine": "@react-three/fiber, @react-three/drei, @react-three/postprocessing",
+    "camera": "PerspectiveCamera with fov 35. ScrollControls from drei controlling a progress value (0 to 1).",
+    "lighting": "Environment preset='studio', ambientLight intensity=0.4, directionalLight with castShadow and soft shadows.",
+    "materials": "Chalky clay look: MeshStandardMaterial color='#EFEFEA', roughness=1.0, metalness=0.0. No heavy textures.",
+    "post_processing": "EffectComposer with Bloom (luminanceThreshold=0.8, intensity=0.3) and DepthOfField (focusDistance=0.02, focalLength=0.02, bokehScale=2). Keep it subtle.",
+    "scenes_choreography": {
+      "scene_1": "Stylized modern pavilion (interlocking boxes/planes). Visible from scroll 0 to 0.33. Rotates slowly and translates out of view based on scroll progress.",
+      "scene_2": "Interior room cutaway (two walls, a floor). Visible from scroll 0.33 to 0.66. Use <Html> from drei to add interactive 3D hotspots. Clicking a hotspot triggers a small designer note tooltip.",
+      "scene_3": "Abstract geometric composition (floating arches/stairs). Visible from 0.66 to 1.0. Placed to complement the contact info DOM elements."
+    }
+  },
+  "animation_guidelines": {
+    "dom": "Use Framer Motion for DOM elements (or Drei's <Scroll html>). Sync opacity and y-transforms with scroll progress.",
+    "canvas": "Use useFrame and scroll.offset (from useScroll) to interpolate group rotations, positions, and material opacities."
+  },
+  "media_urls": {
+    "background_texture": {
+      "url": "https://images.unsplash.com/photo-1602475063211-3d98d60e3b1f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwxfHxzdWJ0bGUlMjBncmFpbiUyMHRleHR1cmV8ZW58MHx8fHwxNzgyODk3MzU4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Subtle grain texture. Overlay with mix-blend-multiply and low opacity (5-10%) on the whole page to give a print/brutalist feel."
+    },
+    "fallback_image": {
+      "url": "https://images.unsplash.com/photo-1520529890308-f503006340b4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwY29uY3JldGUlMjBhcmNoaXRlY3R1cmV8ZW58MHx8fHwxNzgyODk3MzU4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Minimalist concrete stairs. Can be used as a material texture or fallback background."
+    }
+  },
+  "testing": {
+    "rules": "Add data-testid attributes to all interactive and key informational elements."
+  }
+}
